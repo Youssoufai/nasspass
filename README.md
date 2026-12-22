@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# NassPass
 
-## Getting Started
+Visitor registration and access management for the National Assembly Complex, Abuja.
+Prototype built with Next.js (App Router, JavaScript), Tailwind CSS and Lucide icons.
+All names, phone numbers and records are fictional.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (Vercel-compatible)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Demo accounts (password `nasspass`, or click an account on the sign-in page):
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| Role | Account | Scope |
+|---|---|---|
+| Legislative staff | Aisha Bello — `a.bello@nasspass.demo` | Office of Sen. Halima Abdulkadir |
+| Security officer | Sgt. Musa Danjuma — `m.danjuma@nasspass.demo` | Main Gate (Gate A) |
+| Administrator | Engr. Tobi Adewale — `t.adewale@nasspass.demo` | Whole system |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Demonstration walkthrough
 
-## Learn More
+1. Sign in as **Aisha Bello** → *Register Visitor*. Use **Fill demo visitor** and submit, three times.
+2. Sign out, sign in as **Sgt. Musa Danjuma**. The three visitors are on *Overview* and *Expected Visitors*.
+3. Type `Nwosu` in the search box → **Find & verify** (or *Verify Visitor*).
+4. Select the record, choose the ID type, enter the last 4 digits, tick the confirmation.
+5. **Approve entry & issue pass**. The pass opens with a unique number (`NASS-YYMMDD-NNNN`); print it.
+6. Later: *Active Visits* → **Check out** → confirm the pass was returned.
+7. The visit is listed under *Visit History* (staff and security) and every step is in the admin *Audit Logs*.
 
-To learn more about Next.js, take a look at the following resources:
+Data lives in the browser's `localStorage` and reseeds each new day. *Settings → Reset demo data*
+(or the link on the sign-in page) restores the starting state.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Rules worth showing: a cancelled registration cannot be admitted; a visitor registered for another
+post or another day is refused with a reason; the officer cannot admit until the identity checklist is complete.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Structure
 
-## Deploy on Vercel
+```
+app/                      routes: / (sign-in), /staff/*, /security/*, /admin/*
+components/ui/            design system: Button, Badge, Panel, Field, Modal, Table, Toast, Logo
+components/layout/        AppShell (role guard, sidebar, top bar) and navigation config
+components/visitors/      VisitorForm, VisitorTable, VisitorPass (printable), VisitTimeline
+components/charts/        ColumnChart, BarList
+components/screens/       one file per screen, grouped by role
+lib/domain.js             business rules: register, update, cancel, admit, check out, admin changes
+lib/permissions.js        role → permission matrix and record visibility
+lib/store.js              React context store (localStorage persistence)
+lib/seed.js               fictional sample data
+supabase/schema.sql       PostgreSQL schema, row-level security and admission functions
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Moving to Supabase
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Screens only read from `useStore()` and write through `actions.*`, which call the rules in
+`lib/domain.js`. To go live:
+
+1. Apply `supabase/schema.sql` to a Supabase project; copy `.env.example` to `.env.local` and fill it in.
+2. Replace `load()`/`commit()` in `lib/store.js` with Supabase queries, and sign-in with Supabase Auth.
+3. Call the `admit_visitor` and `check_out_visitor` Postgres functions for security actions,
+   so the server enforces the same rules as `lib/domain.js` and writes the audit log.
