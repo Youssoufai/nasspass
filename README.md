@@ -36,6 +36,12 @@ Data lives in the browser's `localStorage` and reseeds each new day. *Settings â
 Rules worth showing: a cancelled registration cannot be admitted; a visitor registered for another
 post or another day is refused with a reason; the officer cannot admit until the identity checklist is complete.
 
+## Analytics
+
+Page views are tracked with [Vercel Web Analytics](https://vercel.com/docs/analytics) (`<Analytics />` in `app/layout.js`).
+Enable it in the Vercel dashboard under **Project â†’ Analytics**; data appears after the next deployment.
+It only reports from Vercel deployments and does nothing locally.
+
 ## Structure
 
 ```

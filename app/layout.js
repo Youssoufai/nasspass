@@ -1,4 +1,5 @@
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { StoreProvider } from "@/lib/store";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }) {
         <StoreProvider>
           <ToastProvider>{children}</ToastProvider>
         </StoreProvider>
+        <Analytics />
       </body>
     </html>
   );
